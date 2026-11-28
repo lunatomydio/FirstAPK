@@ -2,6 +2,8 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
+
+  id("com.google.devtools.ksp")
 }
 
 android {
@@ -81,4 +83,8 @@ dependencies {
   implementation(libs.androidx.navigation3.ui)
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+  // Room
+  val roomVersion = "3.0.3"
+  implementation("androidx.room3:room3-runtime:$roomVersion")
+  ksp("androidx.room3:room3-compiler:$roomVersion")
 }
