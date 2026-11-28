@@ -47,8 +47,15 @@ fun MainNavigation(
 
                 InventoryScreen(
                     uiState = uiState,
+
                     onAddItem = {
                         backStack.add(AddKitchenItem)
+                    },
+
+                    onItemClick = { itemId ->
+                        backStack.add(
+                            KitchenItemDetails(itemId)
+                        )
                     }
                 )
             }

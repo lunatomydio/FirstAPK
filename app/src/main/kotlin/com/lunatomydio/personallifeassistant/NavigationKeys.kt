@@ -8,3 +8,8 @@ data object KitchenInventory : NavKey
 
 @Serializable
 data object AddKitchenItem : NavKey
+
+@Serializable
+data class KitchenItemDetails(
+    val itemId: Long
+) : NavKey

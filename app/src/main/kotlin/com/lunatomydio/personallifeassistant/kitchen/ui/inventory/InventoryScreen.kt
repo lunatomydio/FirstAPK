@@ -26,7 +26,8 @@ import com.lunatomydio.personallifeassistant.kitchen.domain.KitchenItem
 @Composable
 fun InventoryScreen(
     uiState: InventoryUiState,
-    onAddItem: () -> Unit
+    onAddItem: () -> Unit,
+    onItemClick: (Long) -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -97,7 +98,12 @@ fun InventoryScreen(
                         items = uiState.items,
                         key = { it.id }
                     ) { item ->
-                        KitchenItemCard(item)
+                        KitchenItemCard(
+                            item = item,
+                            onClick = {
+                            onItemClick(item.id)
+                            }
+                    )
                     }
                 }
             }
@@ -107,9 +113,11 @@ fun InventoryScreen(
 
 @Composable
 private fun KitchenItemCard(
-    item: KitchenItem
+    item: KitchenItem,
+    onClick: () -> Unit
 ) {
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
