@@ -19,3 +19,8 @@ data class EditKitchenItem(
     val itemId: Long
 ) : NavKey
 
+@Serializable
+data object ShoppingList : NavKey
+
+@Serializable
+data object AddShoppingItem : NavKey
