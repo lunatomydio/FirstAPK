@@ -258,6 +258,11 @@ fun MainNavigation(
 
                 ShoppingListScreen(
                     uiState = uiState,
+                    onSearchQueryChanged =
+                        viewModel::onSearchQueryChanged,
+
+                    onFilterChanged =
+                        viewModel::onFilterChanged,
 
                     onAddItem = {
                         backStack.add(
@@ -267,9 +272,18 @@ fun MainNavigation(
 
                     onTogglePurchased =
                         viewModel::togglePurchased,
+                    
+                    onSetQuantity =
+                        viewModel::setQuantity,
 
-                    onRestockKitchen =
-                        viewModel::restockKitchen,
+                    onIncreaseQuantity =
+                        viewModel::increaseQuantity,
+
+                    onDecreaseQuantity =
+                        viewModel::decreaseQuantity,
+
+                    onAddManualItemToKitchen =
+                        viewModel::addManualItemToKitchen,
 
                     onDelete =
                         viewModel::deleteItem,

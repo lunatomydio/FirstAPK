@@ -18,19 +18,55 @@ interface KitchenDao {
         Flow<List<KitchenItemEntity>>
 
     @Query(
-        "SELECT * FROM kitchen_items " +
-            "WHERE id = :id LIMIT 1"
+        """
+        SELECT *
+        FROM kitchen_items
+        WHERE id = :id
+        LIMIT 1
+        """
     )
     fun observeById(
         id: Long
     ): Flow<KitchenItemEntity?>
 
     @Query(
-        "SELECT * FROM kitchen_items " +
-            "WHERE id = :id LIMIT 1"
+        """
+        SELECT *
+        FROM kitchen_items
+        WHERE id = :id
+        LIMIT 1
+        """
     )
     suspend fun getById(
         id: Long
+    ): KitchenItemEntity?
+
+    /*
+     * Used when importing a manually-created
+     * Shopping item.
+     *
+     * Matching requires:
+     * - same name, case-insensitive
+     * - same unit
+     * - same storage location
+     *
+     * This avoids merging things that only happen
+     * to share a name but represent different stock.
+     */
+    @Query(
+        """
+        SELECT *
+        FROM kitchen_items
+        WHERE LOWER(TRIM(name)) = LOWER(TRIM(:name))
+          AND unit = :unit
+          AND location = :location
+        LIMIT 1
+        """
+    )
+    suspend fun findMatchingItem(
+        name: String,
+        unit: String,
+        location: String
     ): KitchenItemEntity?
 
     @Insert(

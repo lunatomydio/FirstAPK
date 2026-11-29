@@ -27,10 +27,10 @@ class KitchenItemDetailViewModel(
             }
             .stateIn(
                 scope = viewModelScope,
-                started =
-                    SharingStarted.WhileSubscribed(5_000),
-                initialValue =
-                    KitchenItemDetailUiState()
+                started = SharingStarted.WhileSubscribed(
+                    stopTimeoutMillis = 5_000
+                ),
+                initialValue = KitchenItemDetailUiState()
             )
 
     private val _isDeleted =
@@ -44,7 +44,7 @@ class KitchenItemDetailViewModel(
             uiState.value.item ?: return
 
         changeQuantity(
-            item.unit.adjustmentStep
+            amount = item.unit.adjustmentStep
         )
     }
 
@@ -53,22 +53,21 @@ class KitchenItemDetailViewModel(
             uiState.value.item ?: return
 
         changeQuantity(
-            -item.unit.adjustmentStep
+            amount = -item.unit.adjustmentStep
         )
     }
 
     private fun changeQuantity(
-        change: Double
+        amount: Double
     ) {
         val currentItem =
             uiState.value.item ?: return
 
-        val rawQuantity =
-            currentItem.quantity + change
-
         val newQuantity =
             roundToTwoDecimals(
-                rawQuantity.coerceAtLeast(0.0)
+                value = (
+                    currentItem.quantity + amount
+                ).coerceAtLeast(0.0)
             )
 
         if (
@@ -84,6 +83,15 @@ class KitchenItemDetailViewModel(
                     quantity = newQuantity
                 )
             )
+        }
+    }
+
+    fun addToShoppingList() {
+        viewModelScope.launch {
+            repository
+                .addKitchenItemToShoppingList(
+                    kitchenItemId = itemId
+                )
         }
     }
 
@@ -103,6 +111,8 @@ class KitchenItemDetailViewModel(
     private fun roundToTwoDecimals(
         value: Double
     ): Double {
-        return round(value * 100.0) / 100.0
+        return round(
+            value * 100.0
+        ) / 100.0
     }
 }

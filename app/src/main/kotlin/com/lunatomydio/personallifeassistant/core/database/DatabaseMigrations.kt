@@ -1,0 +1,29 @@
+package com.lunatomydio.personallifeassistant.core.database
+
+import androidx.room3.migration.Migration
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
+
+val MIGRATION_1_2 =
+    object : Migration(
+        startVersion = 1,
+        endVersion = 2
+    ) {
+
+        override suspend fun migrate(
+            connection: SQLiteConnection
+        ) {
+            connection.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS shopping_items (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    name TEXT NOT NULL,
+                    quantity REAL NOT NULL,
+                    unit TEXT NOT NULL,
+                    isPurchased INTEGER NOT NULL,
+                    kitchenItemId INTEGER
+                )
+                """.trimIndent()
+            )
+        }
+    }

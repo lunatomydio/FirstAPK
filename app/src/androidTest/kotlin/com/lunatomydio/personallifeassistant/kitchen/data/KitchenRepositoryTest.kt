@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,20 +22,32 @@ import org.junit.runner.RunWith
 class KitchenRepositoryTest {
 
     private lateinit var database: AppDatabase
-    private lateinit var repository: KitchenRepository
+
+    private lateinit var repository:
+        KitchenRepository
 
     @Before
     fun createDatabase() {
+
         val context =
-            ApplicationProvider.getApplicationContext<Context>()
+            ApplicationProvider
+                .getApplicationContext<Context>()
 
-        database = Room.inMemoryDatabaseBuilder<AppDatabase>(
-            context
-        ).build()
+        database =
+            Room
+                .inMemoryDatabaseBuilder<AppDatabase>(
+                    context
+                )
+                .build()
 
-        repository = KitchenRepository(
-            database.kitchenDao()
-        )
+        repository =
+            KitchenRepository(
+                kitchenDao =
+                    database.kitchenDao(),
+
+                shoppingDao =
+                    database.shoppingDao()
+            )
     }
 
     @After
@@ -42,28 +56,245 @@ class KitchenRepositoryTest {
     }
 
     @Test
-    fun addItem_thenObserveInventory_returnsSameItem() = runTest {
-        val milk = KitchenItem(
-            name = "Milk",
-            quantity = 1.0,
-            unit = QuantityUnit.BOTTLE,
-            location = StorageLocation.FRIDGE
-        )
+    fun addItem_thenObserveInventory_returnsSameItem() =
+        runTest {
 
-        repository.addItem(milk)
+            val milk =
+                KitchenItem(
+                    name = "Milk",
+                    quantity = 1.0,
+                    unit =
+                        QuantityUnit.LITER,
+                    location =
+                        StorageLocation.FRIDGE
+                )
 
-        val inventory = repository
-            .observeInventory()
-            .first()
+            repository.addItem(
+                milk
+            )
 
-        assertEquals(1, inventory.size)
+            val inventory =
+                repository
+                    .observeInventory()
+                    .first()
 
-        val savedMilk = inventory.first()
+            assertEquals(
+                1,
+                inventory.size
+            )
 
-        assertEquals("Milk", savedMilk.name)
-        assertEquals(1.0, savedMilk.quantity, 0.0)
-        assertEquals(QuantityUnit.BOTTLE, savedMilk.unit)
-        assertEquals(StorageLocation.FRIDGE, savedMilk.location)
-        assertEquals(null, savedMilk.expiryDate)
-    }
+            val savedMilk =
+                inventory.first()
+
+            assertEquals(
+                "Milk",
+                savedMilk.name
+            )
+
+            assertEquals(
+                1.0,
+                savedMilk.quantity,
+                0.0
+            )
+
+            assertEquals(
+                QuantityUnit.LITER,
+                savedMilk.unit
+            )
+
+            assertEquals(
+                StorageLocation.FRIDGE,
+                savedMilk.location
+            )
+
+            assertNull(
+                savedMilk.expiryDate
+            )
+        }
+
+    @Test
+    fun updateItem_changesStoredQuantity() =
+        runTest {
+
+            val id =
+                repository.addItem(
+                    KitchenItem(
+                        name = "Milk",
+                        quantity = 1.0,
+                        unit =
+                            QuantityUnit.LITER,
+                        location =
+                            StorageLocation.FRIDGE
+                    )
+                )
+
+            val milk =
+                repository.getItem(id)
+
+            assertNotNull(
+                milk
+            )
+
+            repository.updateItem(
+                milk!!.copy(
+                    quantity = 0.75
+                )
+            )
+
+            val updatedMilk =
+                repository.getItem(id)
+
+            assertNotNull(
+                updatedMilk
+            )
+
+            assertEquals(
+                0.75,
+                updatedMilk!!.quantity,
+                0.0
+            )
+        }
+
+    @Test
+    fun updateItem_quantityZero_keepsItem() =
+        runTest {
+
+            val id =
+                repository.addItem(
+                    KitchenItem(
+                        name = "Milk",
+                        quantity = 1.0,
+                        unit =
+                            QuantityUnit.LITER,
+                        location =
+                            StorageLocation.FRIDGE
+                    )
+                )
+
+            val milk =
+                repository.getItem(id)
+
+            assertNotNull(
+                milk
+            )
+
+            repository.updateItem(
+                milk!!.copy(
+                    quantity = 0.0
+                )
+            )
+
+            val updatedMilk =
+                repository.getItem(id)
+
+            assertNotNull(
+                updatedMilk
+            )
+
+            assertEquals(
+                0.0,
+                updatedMilk!!.quantity,
+                0.0
+            )
+        }
+
+    @Test
+    fun deleteItem_removesItemFromInventory() =
+        runTest {
+
+            val id =
+                repository.addItem(
+                    KitchenItem(
+                        name = "Test Item",
+                        quantity = 1.0,
+                        unit =
+                            QuantityUnit.PIECE,
+                        location =
+                            StorageLocation.PANTRY
+                    )
+                )
+
+            val item =
+                repository.getItem(id)
+
+            assertNotNull(
+                item
+            )
+
+            repository.deleteItem(
+                item!!
+            )
+
+            val deletedItem =
+                repository.getItem(id)
+
+            assertNull(
+                deletedItem
+            )
+        }
+
+    @Test
+    fun addOutOfStockKitchenItemToShoppingList_createsLinkedShoppingItem() =
+        runTest {
+
+            val kitchenItemId =
+                repository.addItem(
+                    KitchenItem(
+                        name = "Milk",
+                        quantity = 1.0,
+                        unit =
+                            QuantityUnit.LITER,
+                        location =
+                            StorageLocation.FRIDGE
+                    )
+                )
+
+            val milk =
+                repository.getItem(
+                    kitchenItemId
+                )
+
+            assertNotNull(
+                milk
+            )
+
+            repository.updateItem(
+                milk!!.copy(
+                    quantity = 0.0
+                )
+            )
+
+            repository
+                .addKitchenItemToShoppingList(
+                    kitchenItemId
+                )
+
+            val shoppingItems =
+                repository
+                    .observeShoppingList()
+                    .first()
+
+            assertEquals(
+                1,
+                shoppingItems.size
+            )
+
+            val shoppingMilk =
+                shoppingItems.first()
+
+            assertEquals(
+                "Milk",
+                shoppingMilk.name
+            )
+
+            assertEquals(
+                kitchenItemId,
+                shoppingMilk.kitchenItemId
+            )
+
+            assertEquals(
+                QuantityUnit.LITER,
+                shoppingMilk.unit
+            )
+        }
 }

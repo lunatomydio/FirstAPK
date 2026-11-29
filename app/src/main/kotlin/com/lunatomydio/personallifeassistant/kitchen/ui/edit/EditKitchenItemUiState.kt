@@ -6,8 +6,10 @@ import com.lunatomydio.personallifeassistant.kitchen.domain.StorageLocation
 data class EditKitchenItemUiState(
     val name: String = "",
     val quantity: String = "",
-    val unit: QuantityUnit = QuantityUnit.PIECE,
-    val location: StorageLocation = StorageLocation.FRIDGE,
+    val unit: QuantityUnit =
+        QuantityUnit.PIECE,
+    val location: StorageLocation =
+        StorageLocation.FRIDGE,
     val expiryDate: String = "",
 
     val nameError: String? = null,

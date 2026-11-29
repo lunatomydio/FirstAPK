@@ -11,6 +11,9 @@ class PersonalLifeAssistantApp : Application() {
     }
 
     val kitchenRepository by lazy {
-        KitchenRepository(database.kitchenDao())
+        KitchenRepository(
+            kitchenDao = database.kitchenDao(),
+            shoppingDao = database.shoppingDao()
+        )
     }
 }
