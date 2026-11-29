@@ -6,6 +6,8 @@ import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import kotlinx.coroutines.flow.Flow
+import androidx.room3.Update
+
 
 @Dao
 interface KitchenDao {
@@ -16,8 +18,14 @@ interface KitchenDao {
     @Query("SELECT * FROM kitchen_items WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): KitchenItemEntity?
 
+    @Query("SELECT * FROM kitchen_items WHERE id = :id LIMIT 1")
+    fun observeById(id: Long): Flow<KitchenItemEntity?>
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(item: KitchenItemEntity): Long
+    
+    @Update
+    suspend fun update(item: KitchenItemEntity)
 
     @Delete
     suspend fun delete(item: KitchenItemEntity)

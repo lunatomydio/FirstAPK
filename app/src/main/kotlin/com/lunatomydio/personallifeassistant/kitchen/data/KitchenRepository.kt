@@ -8,6 +8,12 @@ class KitchenRepository(
     private val kitchenDao: KitchenDao
 ) {
 
+    fun observeItem(id: Long): Flow<KitchenItem?> =
+    kitchenDao.observeById(id)
+        .map { entity ->
+            entity?.toDomain()
+        }
+        
     fun observeInventory(): Flow<List<KitchenItem>> =
         kitchenDao.observeAll()
             .map { entities ->
@@ -19,6 +25,13 @@ class KitchenRepository(
 
     suspend fun addItem(item: KitchenItem): Long =
         kitchenDao.insert(item.toEntity())
+    suspend fun updateItem(item: KitchenItem) {
+        require(item.quantity >= 0) {
+            "Quantity cannot be negative"
+        }
+
+        kitchenDao.update(item.toEntity())
+    }
 
     suspend fun deleteItem(item: KitchenItem) {
         kitchenDao.delete(item.toEntity())

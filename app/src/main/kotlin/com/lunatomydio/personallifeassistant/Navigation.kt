@@ -1,5 +1,7 @@
 package com.lunatomydio.personallifeassistant
-
+import com.lunatomydio.personallifeassistant.kitchen.ui.edit.EditKitchenItemScreen
+import com.lunatomydio.personallifeassistant.kitchen.ui.edit.EditKitchenItemViewModel
+import com.lunatomydio.personallifeassistant.kitchen.ui.edit.EditKitchenItemViewModelFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,6 +16,11 @@ import com.lunatomydio.personallifeassistant.kitchen.ui.add.AddKitchenItemViewMo
 import com.lunatomydio.personallifeassistant.kitchen.ui.inventory.InventoryScreen
 import com.lunatomydio.personallifeassistant.kitchen.ui.inventory.InventoryViewModel
 import com.lunatomydio.personallifeassistant.kitchen.ui.inventory.InventoryViewModelFactory
+import com.lunatomydio.personallifeassistant.kitchen.ui.detail.KitchenItemDetailScreen
+import com.lunatomydio.personallifeassistant.kitchen.ui.detail.KitchenItemDetailViewModel
+import com.lunatomydio.personallifeassistant.kitchen.ui.detail.KitchenItemDetailViewModelFactory
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 
 @Composable
 fun MainNavigation(
@@ -22,16 +29,21 @@ fun MainNavigation(
     val backStack =
         rememberNavBackStack(KitchenInventory)
 
-    NavDisplay(
-        backStack = backStack,
+NavDisplay(
+    backStack = backStack,
 
-        onBack = {
-            if (backStack.size > 1) {
-                backStack.removeLastOrNull()
-            }
-        },
+    onBack = {
+        if (backStack.size > 1) {
+            backStack.removeLastOrNull()
+        }
+    },
 
-        entryProvider = entryProvider {
+    entryDecorators = listOf(
+        rememberSaveableStateHolderNavEntryDecorator(),
+        rememberViewModelStoreNavEntryDecorator()
+    ),
+
+    entryProvider = entryProvider {
 
             entry<KitchenInventory> {
 
@@ -79,6 +91,66 @@ fun MainNavigation(
                 }
 
                 AddKitchenItemScreen(
+                    uiState = uiState,
+                    onNameChanged = viewModel::onNameChanged,
+                    onQuantityChanged = viewModel::onQuantityChanged,
+                    onUnitChanged = viewModel::onUnitChanged,
+                    onLocationChanged = viewModel::onLocationChanged,
+                    onExpiryDateChanged = viewModel::onExpiryDateChanged,
+                    onSave = viewModel::save,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+            entry<KitchenItemDetails> { key ->
+                val viewModel: KitchenItemDetailViewModel =
+                    viewModel(
+                        factory = KitchenItemDetailViewModelFactory(
+                            itemId = key.itemId,
+                            repository = app.kitchenRepository
+                        )
+                    )
+
+                val uiState by
+                    viewModel.uiState.collectAsStateWithLifecycle()
+
+                KitchenItemDetailScreen(
+                    uiState = uiState,
+                    onIncreaseQuantity = viewModel::increaseQuantity,
+                    onDecreaseQuantity = viewModel::decreaseQuantity,
+
+                    onEdit = {
+                        backStack.add(
+                            EditKitchenItem(key.itemId)
+                        )
+                    },
+
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+            entry<EditKitchenItem> { key ->
+
+                val viewModel: EditKitchenItemViewModel =
+                    viewModel(
+                        factory = EditKitchenItemViewModelFactory(
+                            itemId = key.itemId,
+                            repository = app.kitchenRepository
+                        )
+                    )
+
+                val uiState by
+                    viewModel.uiState.collectAsStateWithLifecycle()
+
+                LaunchedEffect(uiState.isSaved) {
+                    if (uiState.isSaved) {
+                        backStack.removeLastOrNull()
+                    }
+                }
+
+                EditKitchenItemScreen(
                     uiState = uiState,
                     onNameChanged = viewModel::onNameChanged,
                     onQuantityChanged = viewModel::onQuantityChanged,
