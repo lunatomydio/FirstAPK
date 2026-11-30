@@ -24,3 +24,7 @@ data object ShoppingList : NavKey
 
 @Serializable
 data object AddShoppingItem : NavKey
+
+@Serializable
+data object WardrobeInventory : NavKey
+

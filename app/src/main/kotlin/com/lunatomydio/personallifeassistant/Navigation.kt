@@ -29,6 +29,10 @@ import com.lunatomydio.personallifeassistant.kitchen.ui.shopping.add.AddShopping
 import com.lunatomydio.personallifeassistant.kitchen.ui.shopping.add.AddShoppingItemViewModel
 import com.lunatomydio.personallifeassistant.kitchen.ui.shopping.add.AddShoppingItemViewModelFactory
 
+import com.lunatomydio.personallifeassistant.wardrobe.ui.inventory.WardrobeInventoryScreen
+import com.lunatomydio.personallifeassistant.wardrobe.ui.inventory.WardrobeInventoryViewModel
+import com.lunatomydio.personallifeassistant.wardrobe.ui.inventory.WardrobeInventoryViewModelFactory
+
 @Composable
 fun MainNavigation(
     app: PersonalLifeAssistantApp
@@ -53,6 +57,34 @@ fun MainNavigation(
         ),
 
         entryProvider = entryProvider {
+                        
+            entry<WardrobeInventory> {
+
+                val viewModel:
+                    WardrobeInventoryViewModel =
+                    viewModel(
+                        factory =
+                            WardrobeInventoryViewModelFactory(
+                                app.wardrobeRepository
+                            )
+                    )
+
+                val uiState by
+                    viewModel.uiState
+                        .collectAsStateWithLifecycle()
+
+                WardrobeInventoryScreen(
+                    uiState = uiState,
+
+                    onAddItem = {
+                        // W1.7: Add Garment
+                    },
+
+                    onItemClick = {
+                        // W1.8: Garment Details
+                    }
+                )
+            }
 
             entry<KitchenInventory> {
                 val viewModel:
@@ -70,6 +102,11 @@ fun MainNavigation(
 
                 InventoryScreen(
                     uiState = uiState,
+                    onWardrobe = {
+                        backStack.add(
+                            WardrobeInventory
+                        )
+                    },
 
                     onAddItem = {
                         backStack.add(
@@ -337,3 +374,4 @@ fun MainNavigation(
         }
     )
 }
+

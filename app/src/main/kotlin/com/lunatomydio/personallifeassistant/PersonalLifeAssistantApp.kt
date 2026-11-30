@@ -3,6 +3,7 @@ package com.lunatomydio.personallifeassistant
 import android.app.Application
 import com.lunatomydio.personallifeassistant.core.database.AppDatabase
 import com.lunatomydio.personallifeassistant.kitchen.data.KitchenRepository
+import com.lunatomydio.personallifeassistant.wardrobe.data.WardrobeRepository
 
 class PersonalLifeAssistantApp : Application() {
 
@@ -16,4 +17,12 @@ class PersonalLifeAssistantApp : Application() {
             shoppingDao = database.shoppingDao()
         )
     }
+    val wardrobeRepository by lazy {
+        WardrobeRepository(
+            wardrobeDao =
+                database.wardrobeDao()
+        )
+    }
+
+
 }

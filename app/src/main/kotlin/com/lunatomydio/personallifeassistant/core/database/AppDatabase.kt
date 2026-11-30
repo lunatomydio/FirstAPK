@@ -8,13 +8,16 @@ import com.lunatomydio.personallifeassistant.kitchen.data.KitchenDao
 import com.lunatomydio.personallifeassistant.kitchen.data.KitchenItemEntity
 import com.lunatomydio.personallifeassistant.kitchen.data.ShoppingDao
 import com.lunatomydio.personallifeassistant.kitchen.data.ShoppingItemEntity
+import com.lunatomydio.personallifeassistant.wardrobe.data.WardrobeDao
+import com.lunatomydio.personallifeassistant.wardrobe.data.WardrobeItemEntity
 
 @Database(
     entities = [
         KitchenItemEntity::class,
-        ShoppingItemEntity::class
+        ShoppingItemEntity::class,
+        WardrobeItemEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -22,6 +25,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun kitchenDao(): KitchenDao
 
     abstract fun shoppingDao(): ShoppingDao
+
+    abstract fun wardrobeDao(): WardrobeDao
 
     companion object {
 
@@ -42,7 +47,8 @@ abstract class AppDatabase : RoomDatabase() {
                             "personal_life_assistant.db"
                         )
                             .addMigrations(
-                                MIGRATION_1_2
+                                MIGRATION_1_2,
+                                MIGRATION_2_3
                             )
                             .build()
                             .also {

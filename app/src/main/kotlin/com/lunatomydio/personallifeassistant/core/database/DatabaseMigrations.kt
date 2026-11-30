@@ -27,3 +27,27 @@ val MIGRATION_1_2 =
             )
         }
     }
+
+val MIGRATION_2_3 =
+    object : Migration(
+        startVersion = 2,
+        endVersion = 3
+    ) {
+
+        override suspend fun migrate(
+            connection: SQLiteConnection
+        ) {
+            connection.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS wardrobe_items (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    name TEXT NOT NULL,
+                    category TEXT NOT NULL,
+                    color TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    notes TEXT NOT NULL
+                )
+                """.trimIndent()
+            )
+        }
+    }
