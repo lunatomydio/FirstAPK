@@ -74,6 +74,26 @@ val MIGRATION_3_4 =
         }
     }
 
-
+val MIGRATION_4_5 =
+    object : Migration(
+        startVersion = 4,
+        endVersion = 5
+    ) {
+        override suspend fun migrate(
+            connection: SQLiteConnection
+        ) {
+            connection.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS clothes_shopping_items (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    name TEXT NOT NULL,
+                    category TEXT NOT NULL,
+                    color TEXT NOT NULL,
+                    isPurchased INTEGER NOT NULL
+                )
+                """.trimIndent()
+            )
+        }
+    }
 
     

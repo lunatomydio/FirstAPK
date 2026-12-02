@@ -46,7 +46,7 @@ fun AddShoppingItemScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text("Add shopping item")
+                    Text("Add grocery")
                 },
                 navigationIcon = {
                     TextButton(
@@ -179,7 +179,7 @@ fun AddShoppingItemScreen(
                     if (uiState.isSaving) {
                         "Saving..."
                     } else {
-                        "Add to shopping list"
+                        "Add grocery"
                     }
                 )
             }

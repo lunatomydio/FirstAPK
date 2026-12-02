@@ -35,6 +35,18 @@ interface CleaningDao {
 
     @Query(
         """
+        SELECT *
+        FROM cleaning_tasks
+        WHERE id = :id
+        LIMIT 1
+        """
+    )
+    fun observeById(
+        id: Long
+    ): Flow<CleaningTaskEntity?>
+
+    @Query(
+        """
         SELECT COUNT(*)
         FROM cleaning_tasks
         """

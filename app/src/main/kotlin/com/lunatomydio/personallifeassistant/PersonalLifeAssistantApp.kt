@@ -4,9 +4,11 @@ import android.app.Application
 
 import com.lunatomydio.personallifeassistant.core.database.AppDatabase
 import com.lunatomydio.personallifeassistant.kitchen.data.KitchenRepository
-
+import com.lunatomydio.personallifeassistant.wardrobe.shopping.data.ClothesShoppingRepository
 import com.lunatomydio.personallifeassistant.wardrobe.data.WardrobeRepository
 import com.lunatomydio.personallifeassistant.cleaning.data.CleaningRepository
+
+
 class PersonalLifeAssistantApp : Application() {
 
     val database by lazy {
@@ -19,6 +21,16 @@ class PersonalLifeAssistantApp : Application() {
             shoppingDao = database.shoppingDao()
         )
     }
+
+    val clothesShoppingRepository by lazy {
+        ClothesShoppingRepository(
+            clothesShoppingDao =
+                database.clothesShoppingDao(),
+            wardrobeRepository =
+                wardrobeRepository
+        )
+    }
+
     val wardrobeRepository by lazy {
         WardrobeRepository(
             wardrobeDao =

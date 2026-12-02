@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -17,11 +18,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.FloatingActionButton
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.lunatomydio.personallifeassistant.cleaning.domain.CleaningArea
+
 import com.lunatomydio.personallifeassistant.cleaning.domain.CleaningTask
 import java.time.LocalDate
 
@@ -29,6 +32,8 @@ import java.time.LocalDate
 @Composable
 fun CleaningScreen(
     uiState: CleaningUiState,
+    onAddTask: () -> Unit,
+    onTaskClick: (Long) -> Unit,
     onMarkCleanedToday: (CleaningTask) -> Unit
 ) {
     Scaffold(
@@ -38,6 +43,13 @@ fun CleaningScreen(
                     Text("Cleaning")
                 }
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = onAddTask
+            ) {
+                Text("+")
+            }
         }
     ) { padding ->
 
@@ -78,6 +90,7 @@ fun CleaningScreen(
                     tasks = uiState.tasks,
                     onMarkCleanedToday =
                         onMarkCleanedToday,
+                    onTaskClick = onTaskClick,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
@@ -91,12 +104,17 @@ fun CleaningScreen(
 private fun CleaningTaskList(
     tasks: List<CleaningTask>,
     onMarkCleanedToday: (CleaningTask) -> Unit,
+    onTaskClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val groupedTasks =
-        tasks.groupBy {
-            it.area
-        }
+        tasks
+            .groupBy { task ->
+                task.area
+            }
+            .toSortedMap(
+                String.CASE_INSENSITIVE_ORDER
+            )
 
     LazyColumn(
         modifier = modifier,
@@ -105,46 +123,47 @@ private fun CleaningTaskList(
         verticalArrangement =
             Arrangement.spacedBy(12.dp)
     ) {
-        CleaningArea.entries.forEach { area ->
+        groupedTasks.forEach {
+                (area, areaTasks) ->
 
-            val areaTasks =
-                groupedTasks[area]
-                    .orEmpty()
-
-            if (areaTasks.isNotEmpty()) {
-
-                item(
-                    key = "header_${area.name}"
-                ) {
-                    Text(
-                        text =
-                            formatArea(area),
-                        style =
-                            MaterialTheme.typography
-                                .headlineSmall,
-                        modifier = Modifier.padding(
+            item(
+                key = "header_$area"
+            ) {
+                Text(
+                    text = area,
+                    style =
+                        MaterialTheme.typography
+                            .headlineSmall,
+                    modifier =
+                        Modifier.padding(
                             top = 8.dp,
                             bottom = 4.dp
                         )
-                    )
-                }
+                )
+            }
 
-                items(
-                    items = areaTasks,
-                    key = {
-                        it.id
+            items(
+                items = areaTasks,
+                key = {
+                    it.id
+                }
+            ) { task ->
+
+                CleaningTaskCard(
+                    task = task,
+
+                    onClick = {
+                        onTaskClick(
+                            task.id
+                        )
+                    },
+
+                    onMarkCleanedToday = {
+                        onMarkCleanedToday(
+                            task
+                        )
                     }
-                ) { task ->
-
-                    CleaningTaskCard(
-                        task = task,
-                        onMarkCleanedToday = {
-                            onMarkCleanedToday(
-                                task
-                            )
-                        }
-                    )
-                }
+                )
             }
         }
     }
@@ -152,6 +171,7 @@ private fun CleaningTaskList(
 
 @Composable
 private fun CleaningTaskCard(
+    onClick: () -> Unit,
     task: CleaningTask,
     onMarkCleanedToday: () -> Unit
 ) {
@@ -164,6 +184,7 @@ private fun CleaningTaskCard(
         )
 
     Card(
+        onClick = onClick,
         modifier =
             Modifier.fillMaxWidth()
     ) {
@@ -285,23 +306,4 @@ private fun formatElapsedTime(
     }
 }
 
-private fun formatArea(
-    area: CleaningArea
-): String {
-    return when (area) {
-        CleaningArea.BEDROOM ->
-            "Bedroom"
 
-        CleaningArea.KITCHEN ->
-            "Kitchen"
-
-        CleaningArea.BATHROOM ->
-            "Bathroom"
-
-        CleaningArea.LIVING_ROOM ->
-            "Living room"
-
-        CleaningArea.OTHER ->
-            "Other"
-    }
-}

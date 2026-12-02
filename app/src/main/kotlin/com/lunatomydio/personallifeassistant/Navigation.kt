@@ -11,6 +11,10 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 
+import com.lunatomydio.personallifeassistant.home.HomeScreen
+import com.lunatomydio.personallifeassistant.home.HomeViewModel
+import com.lunatomydio.personallifeassistant.home.HomeViewModelFactory
+
 import com.lunatomydio.personallifeassistant.kitchen.ui.add.AddKitchenItemScreen
 import com.lunatomydio.personallifeassistant.kitchen.ui.add.AddKitchenItemViewModel
 import com.lunatomydio.personallifeassistant.kitchen.ui.add.AddKitchenItemViewModelFactory
@@ -49,13 +53,23 @@ import com.lunatomydio.personallifeassistant.wardrobe.ui.detail.WardrobeItemDeta
 import com.lunatomydio.personallifeassistant.cleaning.ui.CleaningScreen
 import com.lunatomydio.personallifeassistant.cleaning.ui.CleaningViewModel
 import com.lunatomydio.personallifeassistant.cleaning.ui.CleaningViewModelFactory
+
+import com.lunatomydio.personallifeassistant.cleaning.ui.add.AddCleaningTaskScreen
+import com.lunatomydio.personallifeassistant.cleaning.ui.add.AddCleaningTaskViewModel
+import com.lunatomydio.personallifeassistant.cleaning.ui.add.AddCleaningTaskViewModelFactory
+
+import com.lunatomydio.personallifeassistant.cleaning.ui.detail.CleaningTaskDetailScreen
+import com.lunatomydio.personallifeassistant.cleaning.ui.detail.CleaningTaskDetailViewModel
+import com.lunatomydio.personallifeassistant.cleaning.ui.detail.CleaningTaskDetailViewModelFactory
+
+
 @Composable
 fun MainNavigation(
     app: PersonalLifeAssistantApp
 ) {
     val backStack =
         rememberNavBackStack(
-            KitchenInventory
+            Home
         )
 
     NavDisplay(
@@ -73,6 +87,58 @@ fun MainNavigation(
         ),
 
         entryProvider = entryProvider {
+
+
+
+            entry<Home> {
+
+                val viewModel:
+                    HomeViewModel =
+                    viewModel(
+                        factory =
+                            HomeViewModelFactory(
+                                kitchenRepository =
+                                    app.kitchenRepository,
+                                wardrobeRepository =
+                                    app.wardrobeRepository,
+                                cleaningRepository =
+                                    app.cleaningRepository
+                            )
+                    )
+
+                val uiState by
+                    viewModel.uiState
+                        .collectAsStateWithLifecycle()
+
+                HomeScreen(
+                    uiState = uiState,
+
+                    onKitchen = {
+                        backStack.add(
+                            KitchenInventory
+                        )
+                    },
+
+                    onShopping = {
+                        backStack.add(
+                            ShoppingList
+                        )
+                    },
+
+                    onWardrobe = {
+                        backStack.add(
+                            WardrobeInventory
+                        )
+                    },
+
+                    onCleaning = {
+                        backStack.add(
+                            Cleaning
+                        )
+                    }
+                )
+            }
+
                         
             entry<WardrobeInventory> {
 
@@ -183,6 +249,78 @@ fun MainNavigation(
                     }
                 )
             }
+
+            entry<CleaningTaskDetails> { key ->
+
+                val viewModel:
+                    CleaningTaskDetailViewModel =
+                    viewModel(
+                        factory =
+                            CleaningTaskDetailViewModelFactory(
+                                taskId = key.taskId,
+                                repository =
+                                    app.cleaningRepository
+                            )
+                    )
+
+                val uiState by
+                    viewModel.uiState
+                        .collectAsStateWithLifecycle()
+
+                LaunchedEffect(
+                    uiState.isDeleted
+                ) {
+                    if (uiState.isDeleted) {
+                        backStack.removeLastOrNull()
+                    }
+                }
+
+                CleaningTaskDetailScreen(
+                    uiState = uiState,
+
+                    onMarkCleanedToday =
+                        viewModel::markCleanedToday,
+
+                    onStartEdit =
+                        viewModel::startEdit,
+
+                    onCancelEdit =
+                        viewModel::cancelEdit,
+
+                    onEditNameChanged =
+                        viewModel::onEditNameChanged,
+
+                    onEditAreaChanged =
+                        viewModel::onEditAreaChanged,
+
+                    onSaveEdit =
+                        viewModel::saveEdit,
+
+                    onStartDateEdit =
+                        viewModel::startDateEdit,
+
+                    onCancelDateEdit =
+                        viewModel::cancelDateEdit,
+
+                    onDateChanged =
+                        viewModel::onDateChanged,
+
+                    onSaveDate =
+                        viewModel::saveDate,
+
+                    onResetDate =
+                        viewModel::resetLastCleanedDate,
+
+                    onDelete =
+                        viewModel::deleteTask,
+
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+
+
             entry<Cleaning> {
 
                 val viewModel:
@@ -200,8 +338,61 @@ fun MainNavigation(
 
                 CleaningScreen(
                     uiState = uiState,
+                    onAddTask = {
+                        backStack.add(
+                            AddCleaningTask
+                        )
+                    },
+                    onTaskClick = { taskId ->
+                        backStack.add(
+                            CleaningTaskDetails(
+                                taskId = taskId
+                            )
+                        )
+                    },
                     onMarkCleanedToday =
                         viewModel::markCleanedToday
+                )
+            }
+
+            entry<AddCleaningTask> {
+
+                val viewModel:
+                    AddCleaningTaskViewModel =
+                    viewModel(
+                        factory =
+                            AddCleaningTaskViewModelFactory(
+                                app.cleaningRepository
+                            )
+                    )
+
+                val uiState by
+                    viewModel.uiState
+                        .collectAsStateWithLifecycle()
+
+                LaunchedEffect(
+                    uiState.isSaved
+                ) {
+                    if (uiState.isSaved) {
+                        backStack.removeLastOrNull()
+                    }
+                }
+
+                AddCleaningTaskScreen(
+                    uiState = uiState,
+
+                    onAreaChanged =
+                        viewModel::onAreaChanged,
+
+                    onNameChanged =
+                        viewModel::onNameChanged,
+
+                    onSave =
+                        viewModel::save,
+
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
                 )
             }
 
@@ -223,16 +414,6 @@ fun MainNavigation(
 
                 InventoryScreen(
                     uiState = uiState,
-                    onWardrobe = {
-                        backStack.add(
-                            WardrobeInventory
-                        )
-                    },
-                    onCleaning = {
-                        backStack.add(
-                            Cleaning
-                        )
-                    },
 
                     onAddItem = {
                         backStack.add(
@@ -240,18 +421,10 @@ fun MainNavigation(
                         )
                     },
 
-                    onShoppingList = {
-                        backStack.add(
-                            ShoppingList
-                        )
-                    },
-
-                    onItemClick = {
-                        itemId ->
-
+                    onItemClick = { itemId ->
                         backStack.add(
                             KitchenItemDetails(
-                                itemId
+                                itemId = itemId
                             )
                         )
                     }

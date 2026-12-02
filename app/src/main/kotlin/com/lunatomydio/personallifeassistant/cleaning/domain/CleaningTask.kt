@@ -6,7 +6,7 @@ import java.time.temporal.ChronoUnit
 data class CleaningTask(
     val id: Long = 0,
     val name: String,
-    val area: CleaningArea,
+    val area: String,
     val lastCleanedDate: LocalDate? = null
 ) {
 

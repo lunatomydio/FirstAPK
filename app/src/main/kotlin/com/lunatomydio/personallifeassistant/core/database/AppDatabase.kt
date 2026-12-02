@@ -16,14 +16,18 @@ import com.lunatomydio.personallifeassistant.wardrobe.data.WardrobeItemEntity
 import com.lunatomydio.personallifeassistant.cleaning.data.CleaningDao
 import com.lunatomydio.personallifeassistant.cleaning.data.CleaningTaskEntity
 
+import com.lunatomydio.personallifeassistant.wardrobe.shopping.data.ClothesShoppingDao
+import com.lunatomydio.personallifeassistant.wardrobe.shopping.data.ClothesShoppingItemEntity
+
 @Database(
     entities = [
         KitchenItemEntity::class,
         ShoppingItemEntity::class,
         WardrobeItemEntity::class,
-        CleaningTaskEntity::class
+        CleaningTaskEntity::class,
+        ClothesShoppingItemEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -33,6 +37,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun shoppingDao(): ShoppingDao
 
     abstract fun cleaningDao(): CleaningDao
+
+    abstract fun clothesShoppingDao(): ClothesShoppingDao
 
     abstract fun wardrobeDao(): WardrobeDao
 
@@ -57,7 +63,8 @@ abstract class AppDatabase : RoomDatabase() {
                             .addMigrations(
                                 MIGRATION_1_2,
                                 MIGRATION_2_3,
-                                MIGRATION_3_4
+                                MIGRATION_3_4,
+                                MIGRATION_4_5
                             )
                             .build()
                             .also {

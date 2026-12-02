@@ -73,7 +73,7 @@ fun ShoppingListScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text("Shopping")
+                    Text("Groceries")
                 },
                 navigationIcon = {
                     TextButton(
@@ -116,7 +116,7 @@ fun ShoppingListScreen(
                 value = uiState.searchQuery,
                 onValueChange = onSearchQueryChanged,
                 label = {
-                    Text("Search shopping")
+                    Text("Search Groceries")
                 },
                 singleLine = true,
                 modifier = Modifier
@@ -222,12 +222,12 @@ fun ShoppingListScreen(
                                 "No bought items"
 
                             else ->
-                                "Your shopping list is empty"
+                                "Your grocery list is empty"
                         }
                     )
                     Text(
                         text =
-                            "Add items manually or from Kitchen inventory.",
+                            "Add groceries manually or from Kitchen inventory.",
                         modifier = Modifier.padding(
                             top = 8.dp
                         )

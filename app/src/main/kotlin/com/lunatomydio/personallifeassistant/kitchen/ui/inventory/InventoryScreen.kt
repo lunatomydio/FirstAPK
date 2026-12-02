@@ -30,9 +30,7 @@ import com.lunatomydio.personallifeassistant.kitchen.ui.common.formatQuantityWit
 fun InventoryScreen(
     uiState: InventoryUiState,
     onAddItem: () -> Unit,
-    onShoppingList: () -> Unit,
-    onWardrobe: () -> Unit,
-    onCleaning: () -> Unit,
+
     onItemClick: (Long) -> Unit
 ) {
     Scaffold(
@@ -40,24 +38,6 @@ fun InventoryScreen(
             TopAppBar(
                 title = {
                     Text("Kitchen")
-                },
-                actions = {
-                    TextButton(
-                        onClick = onCleaning
-                    ) {
-                        Text("Cleaning")
-                    }
-                    TextButton(
-                        onClick = onWardrobe
-                    ) {
-                        Text("Wardrobe")
-                    }
-
-                    TextButton(
-                        onClick = onShoppingList
-                    ) {
-                        Text("Shopping")
-                    }
                 }
             )
         },

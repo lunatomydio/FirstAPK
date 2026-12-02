@@ -3,6 +3,11 @@ package com.lunatomydio.personallifeassistant
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
+
+@Serializable
+data object Home : NavKey
+
+
 @Serializable
 data object KitchenInventory : NavKey
 
@@ -38,3 +43,11 @@ data class WardrobeItemDetails(
 
 @Serializable
 data object Cleaning : NavKey
+
+@Serializable
+data object AddCleaningTask : NavKey
+
+@Serializable
+data class CleaningTaskDetails(
+    val taskId: Long
+) : NavKey
