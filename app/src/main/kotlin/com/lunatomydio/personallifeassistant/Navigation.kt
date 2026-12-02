@@ -10,18 +10,23 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+
 import com.lunatomydio.personallifeassistant.kitchen.ui.add.AddKitchenItemScreen
 import com.lunatomydio.personallifeassistant.kitchen.ui.add.AddKitchenItemViewModel
 import com.lunatomydio.personallifeassistant.kitchen.ui.add.AddKitchenItemViewModelFactory
+
 import com.lunatomydio.personallifeassistant.kitchen.ui.detail.KitchenItemDetailScreen
 import com.lunatomydio.personallifeassistant.kitchen.ui.detail.KitchenItemDetailViewModel
 import com.lunatomydio.personallifeassistant.kitchen.ui.detail.KitchenItemDetailViewModelFactory
+
 import com.lunatomydio.personallifeassistant.kitchen.ui.edit.EditKitchenItemScreen
 import com.lunatomydio.personallifeassistant.kitchen.ui.edit.EditKitchenItemViewModel
 import com.lunatomydio.personallifeassistant.kitchen.ui.edit.EditKitchenItemViewModelFactory
+
 import com.lunatomydio.personallifeassistant.kitchen.ui.inventory.InventoryScreen
 import com.lunatomydio.personallifeassistant.kitchen.ui.inventory.InventoryViewModel
 import com.lunatomydio.personallifeassistant.kitchen.ui.inventory.InventoryViewModelFactory
+
 import com.lunatomydio.personallifeassistant.kitchen.ui.shopping.ShoppingListScreen
 import com.lunatomydio.personallifeassistant.kitchen.ui.shopping.ShoppingListViewModel
 import com.lunatomydio.personallifeassistant.kitchen.ui.shopping.ShoppingListViewModelFactory
@@ -32,6 +37,15 @@ import com.lunatomydio.personallifeassistant.kitchen.ui.shopping.add.AddShopping
 import com.lunatomydio.personallifeassistant.wardrobe.ui.inventory.WardrobeInventoryScreen
 import com.lunatomydio.personallifeassistant.wardrobe.ui.inventory.WardrobeInventoryViewModel
 import com.lunatomydio.personallifeassistant.wardrobe.ui.inventory.WardrobeInventoryViewModelFactory
+
+import com.lunatomydio.personallifeassistant.wardrobe.ui.add.AddWardrobeItemScreen
+import com.lunatomydio.personallifeassistant.wardrobe.ui.add.AddWardrobeItemViewModel
+import com.lunatomydio.personallifeassistant.wardrobe.ui.add.AddWardrobeItemViewModelFactory
+
+import com.lunatomydio.personallifeassistant.wardrobe.ui.detail.WardrobeItemDetailScreen
+import com.lunatomydio.personallifeassistant.wardrobe.ui.detail.WardrobeItemDetailViewModel
+import com.lunatomydio.personallifeassistant.wardrobe.ui.detail.WardrobeItemDetailViewModelFactory
+
 
 @Composable
 fun MainNavigation(
@@ -77,14 +91,98 @@ fun MainNavigation(
                     uiState = uiState,
 
                     onAddItem = {
-                        // W1.7: Add Garment
+                        backStack.add(
+                            AddWardrobeItem
+                        )
                     },
 
-                    onItemClick = {
-                        // W1.8: Garment Details
+                    onItemClick = { itemId ->
+                        backStack.add(
+                            WardrobeItemDetails(
+                                itemId = itemId
+                            )
+                        )
                     }
                 )
             }
+
+            entry<AddWardrobeItem> {
+
+                val viewModel:
+                    AddWardrobeItemViewModel =
+                    viewModel(
+                        factory =
+                            AddWardrobeItemViewModelFactory(
+                                app.wardrobeRepository
+                            )
+                    )
+
+                val uiState by
+                    viewModel.uiState
+                        .collectAsStateWithLifecycle()
+
+                LaunchedEffect(
+                    uiState.isSaved
+                ) {
+                    if (uiState.isSaved) {
+                        backStack.removeLastOrNull()
+                    }
+                }
+
+                AddWardrobeItemScreen(
+                    uiState = uiState,
+
+                    onNameChanged =
+                        viewModel::onNameChanged,
+
+                    onCategoryChanged =
+                        viewModel::onCategoryChanged,
+
+                    onColorChanged =
+                        viewModel::onColorChanged,
+
+                    onStatusChanged =
+                        viewModel::onStatusChanged,
+
+                    onNotesChanged =
+                        viewModel::onNotesChanged,
+
+                    onSave =
+                        viewModel::save,
+
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }            
+
+            entry<WardrobeItemDetails> { key ->
+
+                val viewModel:
+                    WardrobeItemDetailViewModel =
+                    viewModel(
+                        factory =
+                            WardrobeItemDetailViewModelFactory(
+                                itemId = key.itemId,
+                                repository =
+                                    app.wardrobeRepository
+                            )
+                    )
+
+                val uiState by
+                    viewModel.uiState
+                        .collectAsStateWithLifecycle()
+
+                WardrobeItemDetailScreen(
+                    uiState = uiState,
+
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+
+
 
             entry<KitchenInventory> {
                 val viewModel:
