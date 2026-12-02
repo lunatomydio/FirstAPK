@@ -1,6 +1,8 @@
-package com.lunatomydio.personallifeassistant.home
-
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,18 +23,17 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lunatomydio.personallifeassistant.R
 import com.lunatomydio.personallifeassistant.ui.theme.CatPeach
-import com.lunatomydio.personallifeassistant.ui.theme.CleaningBlue
-import com.lunatomydio.personallifeassistant.ui.theme.ClothesPink
-import com.lunatomydio.personallifeassistant.ui.theme.GroceryPeach
-import com.lunatomydio.personallifeassistant.ui.theme.KitchenSage
-import com.lunatomydio.personallifeassistant.ui.theme.WardrobeLavender
 import java.util.Locale
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,8 +104,7 @@ fun HomeScreen(
                     title = "Kitchen",
                     subtitle =
                         "${uiState.kitchenItemCount} items",
-                    background =
-                        KitchenSage,
+                    backgroundImage = R.drawable.bg_kitchen,
                     onClick =
                         onKitchen,
                     modifier =
@@ -118,8 +118,7 @@ fun HomeScreen(
                         wardrobeSubtitle(
                             uiState
                         ),
-                    background =
-                        WardrobeLavender,
+                    backgroundImage = R.drawable.bg_wardrobe,
                     onClick =
                         onWardrobe,
                     modifier =
@@ -138,8 +137,7 @@ fun HomeScreen(
                     title = "Groceries",
                     subtitle =
                         "${uiState.shoppingItemCount} to buy",
-                    background =
-                        GroceryPeach,
+                    backgroundImage = R.drawable.bg_cleaning,
                     onClick =
                         onShopping,
                     modifier =
@@ -151,8 +149,7 @@ fun HomeScreen(
                     title = "Clothes Shop",
                     subtitle =
                         "Coming soon",
-                    background =
-                        ClothesPink,
+                    backgroundImage = R.drawable.bg_clothes_shop,
                     onClick = {},
                     modifier =
                         Modifier.weight(1f)
@@ -246,59 +243,96 @@ private fun HomeModuleCard(
     emoji: String,
     title: String,
     subtitle: String,
-    background: Color,
+    @DrawableRes backgroundImage: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
-        onClick =
-            onClick,
-        modifier =
-            modifier,
+        onClick = onClick,
+        modifier = modifier,
         shape =
-            RoundedCornerShape(24.dp),
-        colors =
-            CardDefaults.cardColors(
-                containerColor =
-                    background
-            )
+            RoundedCornerShape(24.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalAlignment =
-                Alignment.CenterHorizontally,
-            verticalArrangement =
-                Arrangement.spacedBy(8.dp)
+        Box(
+            modifier =
+                Modifier.fillMaxWidth()
         ) {
-            Text(
-                text = emoji,
-                fontSize = 36.sp
+            Image(
+                painter =
+                    painterResource(
+                        backgroundImage
+                    ),
+                contentDescription = null,
+                contentScale =
+                    ContentScale.Crop,
+                modifier = Modifier
+                    .matchParentSize()
+                    .blur(
+                        radius = 18.dp
+                    )
             )
 
-            Text(
-                text = title,
-                style =
-                    MaterialTheme.typography
-                        .titleMedium,
-                fontWeight =
-                    FontWeight.Bold,
-                textAlign =
-                    TextAlign.Center
+            /*
+             * Soft cream veil over the photo.
+             *
+             * Blur creates the decorative background.
+             * The overlay keeps text readable.
+             */
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        MaterialTheme
+                            .colorScheme
+                            .surface
+                            .copy(
+                                alpha = 0.48f
+                            )
+                    )
             )
 
-            Text(
-                text = subtitle,
-                style =
-                    MaterialTheme.typography
-                        .bodySmall,
-                color =
-                    MaterialTheme.colorScheme
-                        .onSurfaceVariant,
-                textAlign =
-                    TextAlign.Center
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalAlignment =
+                    Alignment.CenterHorizontally,
+                verticalArrangement =
+                    Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = emoji,
+                    fontSize = 36.sp
+                )
+
+                Text(
+                    text = title,
+                    style =
+                        MaterialTheme.typography
+                            .titleMedium,
+                    fontWeight =
+                        FontWeight.Bold,
+                    color =
+                        MaterialTheme
+                            .colorScheme
+                            .onSurface,
+                    textAlign =
+                        TextAlign.Center
+                )
+
+                Text(
+                    text = subtitle,
+                    style =
+                        MaterialTheme.typography
+                            .bodySmall,
+                    color =
+                        MaterialTheme
+                            .colorScheme
+                            .onSurface,
+                    textAlign =
+                        TextAlign.Center
+                )
+            }
         }
     }
 }
@@ -309,67 +343,91 @@ private fun CleaningModuleCard(
     onClick: () -> Unit
 ) {
     Card(
-        onClick =
-            onClick,
+        onClick = onClick,
         modifier =
             Modifier.fillMaxWidth(),
         shape =
-            RoundedCornerShape(24.dp),
-        colors =
-            CardDefaults.cardColors(
-                containerColor =
-                    CleaningBlue
-            )
+            RoundedCornerShape(24.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = 20.dp,
-                    vertical = 18.dp
-                ),
-            verticalAlignment =
-                Alignment.CenterVertically,
-            horizontalArrangement =
-                Arrangement.spacedBy(16.dp)
+        Box(
+            modifier =
+                Modifier.fillMaxWidth()
         ) {
-            Text(
-                text = "🧹",
-                fontSize = 38.sp
+            Image(
+                painter =
+                    painterResource(
+                        R.drawable.bg_cleaning
+                    ),
+                contentDescription = null,
+                contentScale =
+                    ContentScale.Crop,
+                modifier = Modifier
+                    .matchParentSize()
+                    .blur(
+                        radius = 18.dp
+                    )
             )
 
-            Column(
-                modifier =
-                    Modifier.weight(1f),
-                verticalArrangement =
-                    Arrangement.spacedBy(4.dp)
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        MaterialTheme
+                            .colorScheme
+                            .surface
+                            .copy(
+                                alpha = 0.48f
+                            )
+                    )
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = 20.dp,
+                        vertical = 18.dp
+                    ),
+                verticalAlignment =
+                    Alignment.CenterVertically,
+                horizontalArrangement =
+                    Arrangement.spacedBy(16.dp)
             ) {
                 Text(
-                    text = "Cleaning",
-                    style =
-                        MaterialTheme.typography
-                            .titleMedium,
-                    fontWeight =
-                        FontWeight.Bold
+                    text = "🧹",
+                    fontSize = 38.sp
                 )
+
+                Column(
+                    modifier =
+                        Modifier.weight(1f),
+                    verticalArrangement =
+                        Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = "Cleaning",
+                        style =
+                            MaterialTheme.typography
+                                .titleMedium,
+                        fontWeight =
+                            FontWeight.Bold
+                    )
+
+                    Text(
+                        text = subtitle,
+                        style =
+                            MaterialTheme.typography
+                                .bodySmall
+                    )
+                }
 
                 Text(
-                    text = subtitle,
+                    text = "›",
                     style =
                         MaterialTheme.typography
-                            .bodySmall,
-                    color =
-                        MaterialTheme.colorScheme
-                            .onSurfaceVariant
+                            .headlineSmall
                 )
             }
-
-            Text(
-                text = "›",
-                style =
-                    MaterialTheme.typography
-                        .headlineSmall
-            )
         }
     }
 }
