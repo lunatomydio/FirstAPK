@@ -51,3 +51,9 @@ data object AddCleaningTask : NavKey
 data class CleaningTaskDetails(
     val taskId: Long
 ) : NavKey
+
+@Serializable
+data object ClothesShopping : NavKey
+
+@Serializable
+data object AddClothesShoppingItem : NavKey

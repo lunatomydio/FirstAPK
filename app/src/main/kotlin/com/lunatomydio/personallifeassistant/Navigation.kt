@@ -62,6 +62,13 @@ import com.lunatomydio.personallifeassistant.cleaning.ui.detail.CleaningTaskDeta
 import com.lunatomydio.personallifeassistant.cleaning.ui.detail.CleaningTaskDetailViewModel
 import com.lunatomydio.personallifeassistant.cleaning.ui.detail.CleaningTaskDetailViewModelFactory
 
+import com.lunatomydio.personallifeassistant.wardrobe.shopping.ui.ClothesShoppingScreen
+import com.lunatomydio.personallifeassistant.wardrobe.shopping.ui.ClothesShoppingViewModel
+import com.lunatomydio.personallifeassistant.wardrobe.shopping.ui.ClothesShoppingViewModelFactory
+
+import com.lunatomydio.personallifeassistant.wardrobe.shopping.ui.add.AddClothesShoppingItemScreen
+import com.lunatomydio.personallifeassistant.wardrobe.shopping.ui.add.AddClothesShoppingItemViewModel
+import com.lunatomydio.personallifeassistant.wardrobe.shopping.ui.add.AddClothesShoppingItemViewModelFactory
 
 @Composable
 fun MainNavigation(
@@ -88,7 +95,88 @@ fun MainNavigation(
 
         entryProvider = entryProvider {
 
+            entry<ClothesShopping> {
 
+                val viewModel:
+                    ClothesShoppingViewModel =
+                    viewModel(
+                        factory =
+                            ClothesShoppingViewModelFactory(
+                                app.clothesShoppingRepository
+                            )
+                    )
+
+                val uiState by
+                    viewModel.uiState
+                        .collectAsStateWithLifecycle()
+
+                ClothesShoppingScreen(
+                    uiState = uiState,
+
+                    onAddItem = {
+                        backStack.add(
+                            AddClothesShoppingItem
+                        )
+                    },
+
+                    onTogglePurchased =
+                        viewModel::togglePurchased,
+
+                    onAddToWardrobe =
+                        viewModel::addToWardrobe,
+
+                    onDelete =
+                        viewModel::deleteItem,
+
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+
+            entry<AddClothesShoppingItem> {
+
+                val viewModel:
+                    AddClothesShoppingItemViewModel =
+                    viewModel(
+                        factory =
+                            AddClothesShoppingItemViewModelFactory(
+                                app.clothesShoppingRepository
+                            )
+                    )
+
+                val uiState by
+                    viewModel.uiState
+                        .collectAsStateWithLifecycle()
+
+                LaunchedEffect(
+                    uiState.isSaved
+                ) {
+                    if (uiState.isSaved) {
+                        backStack.removeLastOrNull()
+                    }
+                }
+
+                AddClothesShoppingItemScreen(
+                    uiState = uiState,
+
+                    onNameChanged =
+                        viewModel::onNameChanged,
+
+                    onCategoryChanged =
+                        viewModel::onCategoryChanged,
+
+                    onColorChanged =
+                        viewModel::onColorChanged,
+
+                    onSave =
+                        viewModel::save,
+
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
 
             entry<Home> {
 
@@ -128,6 +216,11 @@ fun MainNavigation(
                     onWardrobe = {
                         backStack.add(
                             WardrobeInventory
+                        )
+                    },
+                    onClothesShopping = {
+                        backStack.add(
+                            ClothesShopping
                         )
                     },
 

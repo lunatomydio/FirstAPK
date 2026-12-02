@@ -1,3 +1,5 @@
+package com.lunatomydio.personallifeassistant.home
+
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -42,6 +44,7 @@ fun HomeScreen(
     onKitchen: () -> Unit,
     onShopping: () -> Unit,
     onWardrobe: () -> Unit,
+    onClothesShopping: () -> Unit,
     onCleaning: () -> Unit
 ) {
     Scaffold(
@@ -147,10 +150,11 @@ fun HomeScreen(
                 HomeModuleCard(
                     emoji = "🛍️",
                     title = "Clothes Shop",
-                    subtitle =
-                        "Coming soon",
-                    backgroundImage = R.drawable.bg_clothes_shop,
-                    onClick = {},
+                    subtitle = "Clothing wishlist",
+                    backgroundImage =
+                        R.drawable.bg_clothes_shop,
+                    onClick =
+                        onClothesShopping,
                     modifier =
                         Modifier.weight(1f)
                 )
@@ -268,7 +272,7 @@ private fun HomeModuleCard(
                 modifier = Modifier
                     .matchParentSize()
                     .blur(
-                        radius = 18.dp
+                        radius = 8.dp
                     )
             )
 
@@ -364,7 +368,7 @@ private fun CleaningModuleCard(
                 modifier = Modifier
                     .matchParentSize()
                     .blur(
-                        radius = 18.dp
+                        radius = 8.dp
                     )
             )
 
