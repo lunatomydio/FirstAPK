@@ -35,3 +35,6 @@ data object AddWardrobeItem : NavKey
 data class WardrobeItemDetails(
     val itemId: Long
 ) : NavKey
+
+@Serializable
+data object Cleaning : NavKey

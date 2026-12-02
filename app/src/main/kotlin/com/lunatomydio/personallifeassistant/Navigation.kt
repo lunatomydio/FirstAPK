@@ -46,7 +46,9 @@ import com.lunatomydio.personallifeassistant.wardrobe.ui.detail.WardrobeItemDeta
 import com.lunatomydio.personallifeassistant.wardrobe.ui.detail.WardrobeItemDetailViewModel
 import com.lunatomydio.personallifeassistant.wardrobe.ui.detail.WardrobeItemDetailViewModelFactory
 
-
+import com.lunatomydio.personallifeassistant.cleaning.ui.CleaningScreen
+import com.lunatomydio.personallifeassistant.cleaning.ui.CleaningViewModel
+import com.lunatomydio.personallifeassistant.cleaning.ui.CleaningViewModelFactory
 @Composable
 fun MainNavigation(
     app: PersonalLifeAssistantApp
@@ -181,6 +183,27 @@ fun MainNavigation(
                     }
                 )
             }
+            entry<Cleaning> {
+
+                val viewModel:
+                    CleaningViewModel =
+                    viewModel(
+                        factory =
+                            CleaningViewModelFactory(
+                                app.cleaningRepository
+                            )
+                    )
+
+                val uiState by
+                    viewModel.uiState
+                        .collectAsStateWithLifecycle()
+
+                CleaningScreen(
+                    uiState = uiState,
+                    onMarkCleanedToday =
+                        viewModel::markCleanedToday
+                )
+            }
 
 
 
@@ -203,6 +226,11 @@ fun MainNavigation(
                     onWardrobe = {
                         backStack.add(
                             WardrobeInventory
+                        )
+                    },
+                    onCleaning = {
+                        backStack.add(
+                            Cleaning
                         )
                     },
 

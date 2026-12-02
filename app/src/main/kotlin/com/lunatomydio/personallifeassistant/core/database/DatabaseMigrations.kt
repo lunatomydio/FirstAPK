@@ -51,3 +51,29 @@ val MIGRATION_2_3 =
             )
         }
     }
+
+val MIGRATION_3_4 =
+    object : Migration(
+        startVersion = 3,
+        endVersion = 4
+    ) {
+
+        override suspend fun migrate(
+            connection: SQLiteConnection
+        ) {
+            connection.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS cleaning_tasks (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    name TEXT NOT NULL,
+                    area TEXT NOT NULL,
+                    lastCleanedDate TEXT
+                )
+                """.trimIndent()
+            )
+        }
+    }
+
+
+
+    

@@ -32,6 +32,7 @@ fun InventoryScreen(
     onAddItem: () -> Unit,
     onShoppingList: () -> Unit,
     onWardrobe: () -> Unit,
+    onCleaning: () -> Unit,
     onItemClick: (Long) -> Unit
 ) {
     Scaffold(
@@ -41,6 +42,11 @@ fun InventoryScreen(
                     Text("Kitchen")
                 },
                 actions = {
+                    TextButton(
+                        onClick = onCleaning
+                    ) {
+                        Text("Cleaning")
+                    }
                     TextButton(
                         onClick = onWardrobe
                     ) {

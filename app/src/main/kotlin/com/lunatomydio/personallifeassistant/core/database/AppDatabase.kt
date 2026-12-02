@@ -6,16 +6,22 @@ import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import com.lunatomydio.personallifeassistant.kitchen.data.KitchenDao
 import com.lunatomydio.personallifeassistant.kitchen.data.KitchenItemEntity
+
 import com.lunatomydio.personallifeassistant.kitchen.data.ShoppingDao
 import com.lunatomydio.personallifeassistant.kitchen.data.ShoppingItemEntity
+
 import com.lunatomydio.personallifeassistant.wardrobe.data.WardrobeDao
 import com.lunatomydio.personallifeassistant.wardrobe.data.WardrobeItemEntity
+
+import com.lunatomydio.personallifeassistant.cleaning.data.CleaningDao
+import com.lunatomydio.personallifeassistant.cleaning.data.CleaningTaskEntity
 
 @Database(
     entities = [
         KitchenItemEntity::class,
         ShoppingItemEntity::class,
-        WardrobeItemEntity::class
+        WardrobeItemEntity::class,
+        CleaningTaskEntity::class
     ],
     version = 3,
     exportSchema = false
@@ -25,6 +31,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun kitchenDao(): KitchenDao
 
     abstract fun shoppingDao(): ShoppingDao
+
+    abstract fun cleaningDao(): CleaningDao
 
     abstract fun wardrobeDao(): WardrobeDao
 
@@ -48,7 +56,8 @@ abstract class AppDatabase : RoomDatabase() {
                         )
                             .addMigrations(
                                 MIGRATION_1_2,
-                                MIGRATION_2_3
+                                MIGRATION_2_3,
+                                MIGRATION_3_4
                             )
                             .build()
                             .also {
